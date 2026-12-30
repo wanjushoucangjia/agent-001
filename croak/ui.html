@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>蛙鸣 · 07 号泵站</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      --y: #ffda51;
+      background: #060c0e;
+      color: #eff4eb;
+      margin: 0;
+      font:
+        15px "Microsoft YaHei",
+        sans-serif;
+      overflow: hidden;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    button:hover,
+    button:focus-visible {
+      color: var(--y);
+      outline: none;
+    }
+    #view,
+    .layer,
+    #grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #grain,
+    .fx,
+    #hud {
+      pointer-events: none;
+    }
+    #grain {
+      opacity: 0.065;
+      mix-blend-mode: screen;
+    }
+    #shade {
+      background: radial-gradient(ellipse at 52% 47%, transparent 32%, #01050866 80%, #000d);
+    }
+    #alarm {
+      box-shadow: inset 0 0 19vmin #c51b09;
+      opacity: 0;
+    }
+    #menu {
+      background: linear-gradient(90deg, #020608f7, #020707c9 27%, #02060822 57%, transparent 76%);
+    }
+    .top,
+    .bottom {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      left: 5cqw;
+      right: 5cqw;
+      gap: 16px;
+    }
+    .top {
+      top: 5.6cqh;
+    }
+    .bottom {
+      bottom: 5.6cqh;
+      color: #bbc6c4;
+      gap: 24px;
+      font-size: 13px;
+    }
+    .end {
+      margin-left: auto;
+    }
+    svg {
+      vertical-align: middle;
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #brand {
+      color: #e4e8df;
+      font-weight: bold;
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    #brand svg {
+      width: 32px;
+      height: 32px;
+      color: var(--y);
+    }
+    #pad {
+      font-size: 13px;
+      color: #c4cecb;
+    }
+    #pad svg,
+    .bottom svg {
+      margin-right: 8px;
+    }
+    #sound {
+      border-left: 1px solid #fff4;
+      padding-left: 17px;
+    }
+    #front {
+      position: absolute;
+      top: 48%;
+      left: 9cqw;
+      transform: translateY(-50%);
+      width: clamp(300px, min(32cqw, 46cqh), 450px);
+    }
+    #logo {
+      width: 100%;
+      display: block;
+      margin-left: -2%;
+      margin-bottom: 1.8cqh;
+    }
+    .sub {
+      display: flex;
+      align-items: center;
+      gap: 1.3em;
+      color: var(--y);
+      font: bold clamp(12px, 2cqh, 20px) monospace;
+      letter-spacing: 0.72em;
+    }
+    .sub:after,
+    .sub:before {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #dfc56a99;
+    }
+    .sub:after {
+      margin-left: -0.72em;
+    }
+    #mission {
+      color: #c9d1cc;
+      font-size: clamp(13px, 1.75cqh, 17px);
+      line-height: 1.95;
+      margin: 3.5cqh 0 4cqh;
+      letter-spacing: 0.07em;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .row button {
+      flex: 1;
+      padding: 1.45cqh 0;
+      font-weight: bold;
+      border: 1px solid #a9b7b54d;
+      background: #0d1516a0;
+      letter-spacing: 3px;
+      color: #acb8b6;
+    }
+    .row button:hover,
+    .row button.active {
+      border-color: var(--y);
+      color: var(--y);
+      background: #ffd44816;
+    }
+    .kicker {
+      color: #a7b5b4;
+      font-size: 13px;
+      letter-spacing: 3px;
+      margin-bottom: 1.35cqh;
+      display: flex;
+      align-items: center;
+    }
+    .kicker:after {
+      content: "";
+      background: #fff3;
+      height: 1px;
+      flex: 1;
+      margin-left: 12px;
+    }
+    .primary {
+      width: 100%;
+      background: var(--y);
+      color: #101516;
+      font-weight: 900;
+      letter-spacing: 4px;
+      font-size: clamp(16px, 2.4cqh, 24px);
+      padding: 1.85cqh 24px;
+      margin-top: 1.7cqh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      clip-path: polygon(0 0, 100% 0, 100% 76%, 96% 100%, 0 100%);
+    }
+    .primary:hover,
+    .primary:focus-visible {
+      color: black;
+      background: #fff09c;
+    }
+    .primary svg {
+      width: 30px;
+      stroke-width: 2.5px;
+    }
+    .mono {
+      font:
+        12px Consolas,
+        monospace;
+      letter-spacing: 2px;
+    }
+    #source {
+      color: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    #source:hover, #source:focus-visible {
+      color: var(--y);
+    }
+    #rec {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #dae3dc;
+    }
+    #rec:before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: #fb493e;
+      border-radius: 100%;
+      box-shadow: 0 0 12px red;
+    }
+    .center {
+      display: grid;
+      place-items: center;
+      background: #020809d9;
+      backdrop-filter: blur(7px);
+    }
+    article {
+      width: min(420px, 90cqw);
+      text-align: center;
+    }
+    h2 {
+      font-size: clamp(26px, 5cqh, 46px);
+      margin: 0 0 2cqh;
+      letter-spacing: 5px;
+    }
+    p {
+      line-height: 1.9;
+      color: #ccd7d3;
+    }
+    article button:not(.primary) {
+      padding: 12px;
+      margin-top: 6px;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #fff2;
+      padding: 1.2cqh 5px;
+    }
+    th,
+    b {
+      color: var(--y);
+    }
+    #map {
+      width: min(91cqw, 82cqh);
+      height: auto;
+      display: block;
+    }
+    #chart {
+      cursor: pointer;
+    }
+    #chart div {
+      text-align: center;
+    }
+    #dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      background: white;
+      box-shadow: 0 0 4px #000;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    #hud {
+      text-shadow: 0 2px 4px #000;
+    }
+    #hud .top,
+    #hud .bottom {
+      left: 3cqw;
+      right: 3cqw;
+    }
+    #counter,
+    #zone {
+      font-size: 17px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    #counter svg {
+      color: var(--y);
+      margin-right: 10px;
+    }
+    #notice,
+    #action {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      background: #030908c9;
+      white-space: nowrap;
+    }
+    #notice {
+      bottom: 15%;
+      font-size: 14px;
+    }
+    #action {
+      top: 57%;
+      color: var(--y);
+      font-weight: bold;
+    }
+    #action:empty,
+    #notice:empty {
+      display: none;
+    }
+    #meter {
+      height: 5px;
+      width: 155px;
+      background: #fff3;
+      margin-top: 8px;
+    }
+    #bar {
+      background: var(--y);
+      height: 100%;
+    }
+    #boot {
+      position: absolute;
+      inset: 45% 5%;
+      text-align: center;
+      color: var(--y);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @container stage (max-height:570px) {
+      #front {
+        width: 245px;
+        left: 7cqw;
+      }
+      #logo {
+        width: 72%;
+      }
+      #mission {
+        margin: 2cqh 0;
+        font-size: 12px;
+      }
+      .bottom {
+        bottom: 3cqh;
+      }
+      .top {
+        top: 3cqh;
+      }
+      #brand {
+        font-size: 11px;
+      }
+      #brand svg {
+        height: 22px;
+      }
+      .row button {
+        font-size: 13px;
+      }
+    }
+    @container stage (max-width:650px) {
+      #rec,
+      .mono {
+        display: none;
+      }
+      #front {
+        left: 6cqw;
+        width: 80cqw;
+        max-width: 340px;
+      }
+      #menu {
+        background: #0007;
+      }
+      .bottom {
+        gap: 12px;
+      }
+      #hud .bottom {
+        font-size: 11px;
+      }
+    }
+    html,
+    body {
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    :root {
+      --l: max(18px, env(safe-area-inset-left));
+      --r: max(18px, env(safe-area-inset-right));
+      --t: max(14px, env(safe-area-inset-top));
+      --b: max(16px, env(safe-area-inset-bottom));
+    }
+    #view,
+    #touchUI,
+    #chart {
+      touch-action: none;
+    }
+    #touchUI,
+    .mobile .desk,
+    .phone {
+      display: none;
+    }
+    .mobile .phone {
+      display: inline;
+    }
+    .mobile #touchUI {
+      display: block;
+      position: absolute;
+      inset: var(--t) var(--r) var(--b) var(--l);
+      --btn: clamp(48px, 13vmin, 65px);
+      --joy: clamp(108px, 31vmin, 160px);
+    }
+    #touchUI button,
+    #stick {
+      pointer-events: auto;
+      touch-action: none;
+      position: absolute;
+      border: 1px solid #d3ede155;
+      background: #091618ab;
+      box-shadow: 0 2px 10px #0004;
+      border-radius: 50%;
+      color: #effbf7;
+      font-size: 14px;
+      font-weight: bold;
+      width: var(--btn);
+      height: var(--btn);
+      display: grid;
+      place-items: center;
+    }
+    #stick {
+      left: 8px;
+      bottom: 10px;
+      width: var(--joy);
+      height: var(--joy);
+      background: radial-gradient(circle, #d6efd822, #06101466 68%, #cde4d326 69%);
+      border-color: #d5eade88;
+    }
+    #stick svg {
+      width: 95%;
+      height: 95%;
+      stroke-width: 2;
+      opacity: 0.78;
+    }
+    #thumb {
+      position: absolute;
+      width: 42%;
+      height: 42%;
+      background: #edeedbbc;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #0005;
+      border: 2px solid #fff8;
+    }
+    #touchUI .tool {
+      height: 44px;
+      width: 46px;
+      top: 0;
+      border-radius: 12px;
+    }
+    #touchUI #pauseBtn {
+      right: 0;
+    }
+    #mapBtn {
+      right: 53px;
+    }
+    #lightBtn {
+      right: 106px;
+    }
+    #touchUI #useBtn {
+      right: 6px;
+      bottom: 13px;
+      width: calc(var(--btn) * 1.38);
+      height: calc(var(--btn) * 1.38);
+      background: #ffda51e6;
+      color: #1b1d14;
+      letter-spacing: 2px;
+      font-size: 16px;
+    }
+    #runBtn {
+      bottom: calc(var(--btn) * 1.62 + 13px);
+      right: 10px;
+    }
+    #lowBtn {
+      bottom: 15px;
+      right: calc(var(--btn) * 1.62 + 6px);
+    }
+    #touchUI button.on,
+    #touchUI button:active {
+      color: var(--y);
+      border-color: var(--y);
+      background: #3b351bd9;
+    }
+    #touchUI #useBtn:active {
+      background: white;
+    }
+    .mobile #keys,
+    .mobile #short,
+    .mobile #rec {
+      display: none;
+    }
+    .mobile #grain {
+      mix-blend-mode: normal;
+      opacity: 0.035;
+    }
+    .mobile #hud .top,
+    .mobile #hud .bottom {
+      left: var(--l);
+      right: auto;
+      gap: 12px;
+      font-size: 11px;
+    }
+    .mobile #hud .top {
+      top: var(--t);
+      align-items: start;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mobile #hud .bottom {
+      top: calc(var(--t) + 53px);
+      bottom: auto;
+      color: #d1ddd9;
+    }
+    .mobile #counter {
+      font-size: 15px;
+    }
+    .mobile #zone {
+      margin: 0;
+      font: 12px monospace;
+      letter-spacing: 1px;
+    }
+    .mobile #meter {
+      width: 113px;
+      margin-top: 5px;
+    }
+    .mobile #notice {
+      font-size: 12px;
+      bottom: auto;
+      top: calc(var(--t) + 88px);
+      max-width: 88cqw;
+      white-space: normal;
+      text-align: center;
+      width: max-content;
+      border-radius: 6px;
+    }
+    .mobile #action {
+      font-size: 13px;
+    }
+    .mobile #chart p {
+      font-size: 12px;
+      margin: 8px 0 0;
+    }
+    #panel {
+      overflow-y: auto;
+      touch-action: pan-y;
+      padding: var(--t) 0 var(--b);
+    }
+    #panel article {
+      margin: auto;
+    }
+    .mobile #sound {
+      min-width: 44px;
+      height: 40px;
+    }
+    .mobile #help {
+      height: 40px;
+    }
+    .mobile #menu .bottom {
+      bottom: var(--b);
+      left: max(var(--l), 5cqw);
+    }
+    .mobile #menu .top {
+      top: var(--t);
+      left: max(var(--l), 5cqw);
+      right: max(var(--r), 5cqw);
+    }
+    .mobile #menu .bottom:after {
+      content: "横屏  /  双指操作";
+      margin-left: auto;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    @container stage (max-aspect-ratio:1/1) {
+      #menu {
+        background:
+          linear-gradient(0deg, #020608 6%, #020708ed 36%, transparent 66%),
+          linear-gradient(90deg, #0009, transparent 75%);
+      }
+      #front {
+        left: 7%;
+        width: 86%;
+        max-width: none;
+        top: 0;
+        bottom: 0;
+        transform: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-bottom: max(11%, calc(var(--b) + 52px), 10cqh);
+      }
+      #logo,
+      .sub {
+        position: absolute;
+        left: 0;
+        width: min(41cqw, 24cqh);
+      }
+      #logo {
+        top: 19%;
+      }
+      .sub {
+        top: calc(19% + min(21cqw, 12.5cqh));
+        gap: 8px;
+        font-size: 11px;
+        letter-spacing: 0.45em;
+      }
+      #mission {
+        margin: 0 0 2.5cqh;
+        font-size: clamp(12px, 1.85cqh, 17px);
+        line-height: 1.65;
+      }
+      .row button {
+        min-height: 40px;
+      }
+      .primary {
+        min-height: 46px;
+      }
+      #pad {
+        font-size: 11px;
+      }
+      .top {
+        gap: 8px;
+      }
+      #brand {
+        font-size: 11px;
+        gap: 5px;
+      }
+      #brand svg {
+        width: 24px;
+      }
+      #sound {
+        padding-left: 9px;
+      }
+      #info table {
+        font-size: 12px;
+      }
+      #info p {
+        font-size: 13px;
+      }
+    }
+    @container stage (min-aspect-ratio:1001/1000) and (max-height:570px) {
+      #menu {
+        background: linear-gradient(90deg, #020608ef, #020608aa 39%, transparent 68%);
+      }
+      #front {
+        width: min(40cqw, 290px);
+        left: max(var(--l), 7cqw);
+        top: 50%;
+      }
+      #logo {
+        width: min(42cqh, 70%);
+        margin-bottom: 1cqh;
+      }
+      #mission {
+        line-height: 1.5;
+        letter-spacing: 0;
+        margin: 2.2cqh 0;
+      }
+      .kicker {
+        margin-bottom: 1.2cqh;
+        font-size: 11px;
+      }
+      #levels button {
+        min-height: 35px;
+      }
+      #start {
+        min-height: 39px;
+      }
+      .sub {
+        font-size: 10px;
+      }
+      .mobile #menu .bottom {
+        bottom: max(2px, calc(var(--b) - 14px));
+        right: max(var(--r), 5cqw);
+      }
+      .mobile #menu .top {
+        top: max(2px, calc(var(--t) - 12px));
+      }
+      .mobile #notice {
+        top: var(--t);
+        max-width: 42cqw;
+      }
+      .mobile #action {
+        top: 61%;
+      }
+      #info p {
+        margin: 6px;
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 3px;
+        font-size: 12px;
+      }
+    }
+    @container stage (max-height:365px) and (orientation:landscape) {
+      .sub,
+      .kicker {
+        display: none;
+      }
+      #logo {
+        width: 34cqh;
+      }
+      .mobile #menu .bottom:after {
+        display: none;
+      }
+      #mission {
+        font-size: 11px;
+      }
+    }
+    @container stage (max-height:600px) and (orientation:portrait) {
+      #mission {
+        font-size: 11px;
+        margin-bottom: 1cqh;
+      }
+      .kicker {
+        display: none;
+      }
+      #logo {
+        top: 16%;
+      }
+      .sub {
+        top: 30%;
+      }
+    }
+    #stage {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      container: stage / size;
+      overflow: hidden;
+      transform-origin: 0 0;
+    }
+    #stage.rotated {
+      transform: rotate(90deg) translateY(-100%);
+      --l: max(18px, env(safe-area-inset-top));
+      --r: max(18px, env(safe-area-inset-bottom));
+      --t: max(14px, env(safe-area-inset-right));
+      --b: max(16px, env(safe-area-inset-left));
+    }
+    .mobile #menu .top {
+      height: 40px;
+    }
+    .mobile #pad {
+      font-size: 12px;
+    }
+    @container stage (max-height:440px) {
+      .mobile .sub {
+        width: min(42cqh, 70%);
+      }
+      .mobile #pad {
+        font-size: 11px;
+      }
+      .mobile #brand {
+        gap: 4px;
+      }
+    }
+    @container stage (max-height:340px) {
+      .mobile #menu .bottom {
+        bottom: 0;
+      }
+      .mobile #menu .top {
+        top: 0;
+      }
+      .mobile #help {
+        height: 32px;
+      }
+      .mobile #sound {
+        height: 32px;
+      }
+      .mobile #front {
+        top: 50%;
+      }
+      .mobile #logo {
+        width: 32cqh;
+      }
+      .mobile #mission {
+        margin: 1cqh 0;
+      }
+      .mobile #notice {
+        font-size: 11px;
+        max-width: 36cqw;
+      }
+    }
+  </style>
+  <body>
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <div class="fx layer" id="shade"></div>
+      <canvas id="grain" width="640" height="400"></canvas>
+      <div id="alarm" class="layer fx"></div>
+      <div class="layer" id="menu" hidden>
+        <div class="top">
+          <span id="brand"
+            ><svg viewBox="0 0 32 32"><path d="M2 16h5l3-8 4 20 4-24 4 19 3-7h5" stroke-width="3" /></svg
+            >07 号泵站</span
+          ><span class="end" id="pad"
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M7 6h10q4 0 5 12-1 4-6-2H8Q3 22 2 18 3 6 7 6ZM6 11h4M8 9v4M16 12h.1M18 10h.1"
+              /></svg
+            ><span id="padtext">等待手柄</span></span
+          ><button id="sound" title="开关音效">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-5v16l-5-5H3Z" />
+              <path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+            </svg>
+          </button>
+        </div>
+        <div id="front">
+          <canvas id="logo" width="920" height="440" aria-label="蛙鸣"></canvas>
+          <div class="sub">CROAK</div>
+          <div id="mission">收集 6 枚保险丝，恢复南门供电。<br />它看得见你，也听得见你的脚步。</div>
+          <div class="kicker">选择难度</div>
+          <div class="row" id="levels">
+            <button>简单</button><button class="active">普通</button><button>噩梦</button>
+          </div>
+          <button class="primary" id="start">
+            进入泵站<svg viewBox="0 0 30 22"><path d="M2 11h25m-9-8 9 8-9 8" /></svg>
+          </button>
+        </div>
+        <div class="bottom">
+          <button id="help">
+            <svg viewBox="0 0 24 24">
+              <rect x="1" y="5" width="22" height="14" rx="2" />
+              <path
+                d="M5 9h.2m3 0h.2m3 0h.2m3 0h.2m3 0h.2M5 12h.2m3 0h.2m3 0h.2m3 0h.2m3 0h.2M8 15h8"
+              /></svg
+            >操作说明</button
+          >
+          <a id="source" href="https://github.com/wanjushoucangjia/agent-001/tree/main/croak" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+            开源代码
+          </a>
+          <span id="short"></span><span class="end mono" id="rec">CAM 07 &nbsp; / &nbsp; B1</span>
+        </div>
+      </div>
+      <div class="layer" id="hud" hidden>
+        <div class="top">
+          <div id="counter">
+            <svg viewBox="0 0 24 24"><path d="M9 2h6v4H9ZM9 18h6v4H9ZM10 6v12M14 6v12M12 9v6" /></svg
+            ><span id="count"></span>
+          </div>
+          <div class="end" id="zone"></div>
+        </div>
+        <div id="touchUI">
+          <div id="stick" aria-label="移动摇杆">
+            <svg viewBox="0 0 100 100">
+              <path d="M46 9l4-4 4 4M46 91l4 4 4-4M9 46l-4 4 4 4M91 46l4 4-4 4" />
+            </svg>
+            <div id="thumb"></div>
+          </div>
+          <button class="tool" id="lightBtn" aria-label="手电">
+            <svg viewBox="0 0 24 24">
+              <g transform="rotate(36 12 12)"><path d="M7 4h10v4l-2 3v10H9V11L7 8ZM7 8h10M12 13v2" /></g>
+            </svg>
+          </button>
+          <button class="tool" id="mapBtn" aria-label="地图">
+            <svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2ZM9 3v15M15 6v15" /></svg>
+          </button>
+          <button class="tool" id="pauseBtn" aria-label="暂停">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></svg>
+          </button>
+          <button id="runBtn">冲刺</button><button id="lowBtn">潜行</button
+          ><button id="useBtn">互动</button>
+        </div>
+        <div id="dot"></div>
+        <div id="action"></div>
+        <div id="notice"></div>
+        <div class="bottom">
+          <div>
+            <span id="status">体力</span>
+            <div id="meter"><div id="bar"></div></div>
+          </div>
+          <div class="end" id="keys"></div>
+        </div>
+      </div>
+      <div class="layer center" id="panel" hidden>
+        <article>
+          <h2 id="heading"></h2>
+          <div id="info"></div>
+          <button class="primary" id="go"></button><button id="more">操作说明</button
+          ><button id="home">返回主菜单</button>
+        </article>
+      </div>
+      <div class="layer center" id="chart" hidden>
+        <div>
+          <canvas id="map" width="920" height="780"></canvas>
+          <p>
+            ▲ 你　 <b>◆ 保险丝</b>　 <span style="color: #63ffce">■ 南门</span>　　<span class="desk"
+              >M / Y 关闭地图</span
+            ><span class="phone">轻触关闭</span>
+          </p>
+        </div>
+      </div>
+      <div id="boot">正在接通泵站电源 …</div>
+    </div>
+    <!-- /*LICENSE*/ -->
+    <script>
+      (async () => {
+        try {
+          const bytes = Uint8Array.from(atob("PAYLOAD"), (x) => x.charCodeAt(0));
+          const js = await new Response(
+            new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+          ).text();
+          new Function(js)();
+        } catch (e) {
+          console.error(e);
+          document.getElementById("boot").textContent =
+            "请用新版 Edge 或 Chrome 打开，开启硬件加速。 " + e.message;
+        }
+      })();
+    </script>
+  </body>
+</html>
